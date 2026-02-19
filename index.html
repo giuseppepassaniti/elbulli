@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>L'Eredità di El Bulli: I 5 Bullinianos</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+
+    <!-- Chosen Palette: Warm Gastronomy -->
+    <!-- Background: #FAFAF9 (Warm Stone) -->
+    <!-- Primary Text: #1C1917 (Stone 900) -->
+    <!-- Accent: #D97706 (Amber 600 - evocative of roasted/cooked tones) -->
+    <!-- Secondary: #78716C (Stone 500) -->
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'bulli-bg': '#FAFAF9',
+                        'bulli-paper': '#FFFFFF',
+                        'bulli-text': '#1C1917',
+                        'bulli-accent': '#B45309', // Deep Amber
+                        'bulli-soft': '#E7E5E4',
+                    },
+                    fontFamily: {
+                        'serif': ['"Playfair Display"', 'serif'],
+                        'sans': ['"Lato"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom scrollbar for text areas */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #d6d3d1; 
+            border-radius: 3px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: #a8a29e; 
+        }
+
+        /* Chart Container Utilities */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (max-width: 640px) {
+            .chart-container {
+                height: 300px;
+            }
+        }
+
+        .active-tab {
+            border-bottom: 3px solid #B45309;
+            color: #1C1917;
+            font-weight: 700;
+        }
+        .inactive-tab {
+            border-bottom: 3px solid transparent;
+            color: #78716C;
+        }
+        .inactive-tab:hover {
+            color: #B45309;
+        }
+        
+        .chef-card-selected {
+            border: 2px solid #B45309;
+            background-color: #FFF7ED;
+        }
+    </style>
+</head>
+<body class="bg-bulli-bg text-bulli-text font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-bulli-paper border-b border-bulli-soft sticky top-0 z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-serif font-bold text-bulli-text tracking-wide">I Bullinianos</h1>
+                <p class="text-xs md:text-sm text-bulli-accent uppercase tracking-widest font-bold">L'Eredità di Ferran Adrià</p>
+            </div>
+            <nav class="hidden md:flex space-x-8">
+                <button onclick="scrollToSection('intro')" class="text-sm font-medium hover:text-bulli-accent transition">Introduzione</button>
+                <button onclick="scrollToSection('profiles')" class="text-sm font-medium hover:text-bulli-accent transition">Profili Chef</button>
+                <button onclick="scrollToSection('analysis')" class="text-sm font-medium hover:text-bulli-accent transition">Analisi Comparativa</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="flex-grow">
+        
+        <!-- Application Structure Plan: 
+             1. Introduction: Sets the context of El Bulli as a university of talent.
+             2. Interactive Selector: Horizontal scroll/grid of the 5 chefs.
+             3. Dynamic Detail View: The core "Report". Updates based on selection. Split into "Bio/Gen", "Formation/El Bulli", "Philosophy".
+             4. Visual Synthesis: Radar chart updating with the chef to show their stylistic footprint.
+             5. Comparative Dashboard: A separate section to compare them all together (Timeline/Focus).
+             Why? Allows deep diving into one subject (study mode) while maintaining the comparative overview.
+        -->
+
+        <!-- Intro Section -->
+        <section id="intro" class="max-w-4xl mx-auto px-4 py-12 text-center">
+            <h2 class="text-4xl font-serif font-bold mb-6 text-bulli-text">Oltre il Ristorante: Una Scuola di Pensiero</h2>
+            <p class="text-lg text-gray-600 leading-relaxed mb-8">
+                El Bulli non è stato solo un ristorante; è stato l'epicentro della rivoluzione gastronomica mondiale. 
+                Sotto la guida di Ferran Adrià, ha formato una generazione di chef che hanno ridefinito il concetto di cucina. 
+                Questa relazione analizza il percorso di <strong>5 "Bullinianos"</strong> chiave, esplorando come hanno trasformato l'eredità del maestro in identità uniche e globali.
+            </p>
+            <div class="h-1 w-24 bg-bulli-accent mx-auto rounded-full"></div>
+        </section>
+
+        <!-- Chef Selection Dashboard -->
+        <section id="profiles" class="bg-white py-12 border-t border-bulli-soft">
+            <div class="max-w-7xl mx-auto px-4">
+                
+                <div class="mb-10 text-center md:text-left">
+                    <h3 class="text-2xl font-serif font-bold mb-2">Esplora i Protagonisti</h3>
+                    <p class="text-gray-500 text-sm">Clicca su uno chef per visualizzare il report dettagliato.</p>
+                </div>
+
+                <!-- Chef Cards Grid -->
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-12" id="chef-grid">
+                    <!-- Cards injected by JS -->
+                </div>
+
+                <!-- Dynamic Content Area -->
+                <div id="chef-detail-panel" class="bg-bulli-bg rounded-xl shadow-lg border border-bulli-soft overflow-hidden transition-all duration-500 opacity-100">
+                    
+                    <!-- Detail Header -->
+                    <div class="bg-bulli-paper p-6 border-b border-bulli-soft flex flex-col md:flex-row justify-between items-start md:items-center">
+                        <div>
+                            <h2 id="detail-name" class="text-3xl font-serif font-bold text-bulli-text">Seleziona uno Chef</h2>
+                            <p id="detail-restaurant" class="text-bulli-accent font-medium text-lg">---</p>
+                        </div>
+                        <div class="mt-4 md:mt-0 px-4 py-2 bg-gray-100 rounded-full text-xs font-bold uppercase tracking-wider text-gray-600">
+                            Ruolo El Bulli: <span id="detail-role" class="text-bulli-text">---</span>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col lg:flex-row">
+                        <!-- Text Content Columns -->
+                        <div class="lg:w-2/3 p-6 md:p-8">
+                            <!-- Tabs -->
+                            <div class="flex space-x-6 border-b border-bulli-soft mb-6 overflow-x-auto">
+                                <button onclick="switchTab('general')" id="tab-btn-general" class="active-tab pb-3 text-sm font-bold uppercase tracking-wide whitespace-nowrap">Generale & Stile</button>
+                                <button onclick="switchTab('formation')" id="tab-btn-formation" class="inactive-tab pb-3 text-sm font-bold uppercase tracking-wide whitespace-nowrap">Formazione & El Bulli</button>
+                                <button onclick="switchTab('impact')" id="tab-btn-impact" class="inactive-tab pb-3 text-sm font-bold uppercase tracking-wide whitespace-nowrap">Analisi Filosofia</button>
+                            </div>
+
+                            <!-- Tab Content -->
+                            <div id="tab-content" class="h-96 overflow-y-auto custom-scroll pr-4 text-gray-700 leading-relaxed">
+                                <!-- Dynamic Text Injected Here -->
+                            </div>
+                        </div>
+
+                        <!-- Visualization Column -->
+                        <div class="lg:w-1/3 bg-white p-6 border-l border-bulli-soft flex flex-col justify-center items-center">
+                            <h4 class="text-sm font-bold text-gray-500 uppercase tracking-widest mb-6">Profilo Stilistico</h4>
+                            
+                            <!-- Visualization & Content Choices:
+                                 Goal: Visualize the abstract "style" of the chef.
+                                 Viz: Radar Chart.
+                                 Why: Allows comparing 5 distinct variables (Innovation, Tradition, Technique, etc.) in a single shape.
+                                 Interaction: Updates instantly when chef changes.
+                            -->
+                            <div class="chart-container">
+                                <canvas id="radarChart"></canvas>
+                            </div>
+                            <p class="text-xs text-center text-gray-400 mt-4 italic">Analisi basata sull'approccio attuale e l'eredità ricevuta.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Comparative Analysis Section -->
+        <section id="analysis" class="py-16 bg-bulli-bg">
+            <div class="max-w-7xl mx-auto px-4">
+                <div class="mb-8">
+                    <h3 class="text-2xl font-serif font-bold mb-2">Analisi Comparativa del Gruppo</h3>
+                    <p class="text-gray-600 max-w-2xl">
+                        Confronto tra i percorsi: dalla focalizzazione tecnica all'impatto umanitario. 
+                        Questo grafico mostra l'orientamento attuale dei loro progetti (Asse X: Casual vs. Esclusivo) in relazione alla durata della loro permanenza diretta nel sistema El Bulli (Barra).
+                    </p>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-bulli-soft">
+                    <!-- Visualization & Content Choices:
+                         Goal: Compare tenure and current business model.
+                         Viz: Mixed Bar/Line or just Bar chart.
+                         Why: To see if long tenure equals more "fine dining" exclusivity.
+                    -->
+                    <div class="chart-container" style="max-width: 900px;">
+                        <canvas id="comparisonChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6 text-sm text-gray-600">
+                    <div class="p-4 bg-white border border-bulli-soft rounded-lg">
+                        <strong class="block text-bulli-text mb-2">Il Custode del Codice</strong>
+                        <p><strong>Albert Adrià</strong> rappresenta la continuazione diretta della ricerca pura. Enigma è l'evoluzione più fedele dello spirito di El Bulli, portando la "techno-emotional cuisine" all'estremo.</p>
+                    </div>
+                    <div class="p-4 bg-white border border-bulli-soft rounded-lg">
+                        <strong class="block text-bulli-text mb-2">L'Ambasciatore Globale</strong>
+                        <p><strong>José Andrés</strong> ha trasformato l'energia creativa in attivismo. Pur mantenendo l'eccellenza culinaria con Minibar, la sua eredità principale è l'organizzazione ed efficienza logistica applicata agli aiuti umanitari.</p>
+                    </div>
+                    <div class="p-4 bg-white border border-bulli-soft rounded-lg">
+                        <strong class="block text-bulli-text mb-2">La Fusione Culturale</strong>
+                        <p><strong>Raurich, Méndez e Zanasi</strong> applicano il "metodo" El Bulli (rigore, archiviazione creativa, messa in discussione) a cucine specifiche: asiatica, messicana e italiana, creando dialoghi ibridi unici.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-bulli-text text-white py-12 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center md:text-left">
+            <h4 class="font-serif text-xl mb-4">L'Eredità di El Bulli</h4>
+            <p class="text-gray-400 text-sm mb-4">Ricerca e Sviluppo per Studio Gastronomico.</p>
+            <div class="text-xs text-gray-500 border-t border-gray-800 pt-4">
+                <p>Generato per scopi educativi. Dati basati su informazioni pubbliche disponibili al 2024.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <script>
+        // --- DATA DATA STORE ---
+        // Contains all textual and numerical data for the application.
+        const chefsData = [
+            {
+                id: "albert-adria",
+                name: "Albert Adrià",
+                restaurant: "Enigma (Barcellona)",
+                role_bulli: "Direttore Creativo (1985-2011)",
+                role_short: "Il Genio Creativo",
+                img_initials: "AA",
+                stats: { // Radar Chart Data: 0-10
+                    innovation: 10, // Pure avant-garde
+                    tradition: 3,
+                    technique: 10, // Master of spherification, etc.
+                    social: 4,
+                    informality: 5 // Enigma is formal but playful
+                },
+                comparison: {
+                    tenure: 26, // Years at El Bulli
+                    exclusivity: 9 // Very high end
+                },
+                content: {
+                    general: `
+                        <p class="mb-4"><strong>Albert Adrià</strong>, fratello minore di Ferran, è spesso definito "l'arma segreta" di El Bulli. Oggi è alla guida di <em>Enigma</em>, un ristorante che non è solo un luogo dove mangiare, ma un labirinto sensoriale.</p>
+                        <p>Dopo la chiusura di El Bulli, ha creato "El Barri", un distretto gastronomico a Barcellona (con Tickets, Pakta, ecc.), culminato in Enigma. La sua cucina è la massima espressione della <strong>cucina techno-emozionale</strong>: eterea, misteriosa e tecnicamente impeccabile.</p>
+                    `,
+                    formation: `
+                        <p class="mb-4"><strong>A El Bulli (1985-2011):</strong> Arrivato giovanissimo, quasi per caso, si è dedicato inizialmente alla pasticceria. È stato l'autore del libro "Natura", che ha rivoluzionato l'estetica dei dessert moderni.</p>
+                        <p class="mb-4"><strong>Il Ruolo Chiave:</strong> Albert dirigeva "El Taller" a Barcellona, il laboratorio dove venivano ideati i piatti per la stagione successiva mentre il ristorante era chiuso. Era lui a sistematizzare la creatività. Senza Albert, molte delle tecniche iconiche (sferificazione, arie) non sarebbero state perfezionate allo stesso modo.</p>
+                    `,
+                    impact: `
+                        <p class="mb-4"><strong>Filosofia:</strong> La cucina come linguaggio artistico. Per Albert, il cliente deve essere sorpreso, spiazzato. Rifiuta la noia e la ripetizione.</p>
+                        <p><strong>Eredità:</strong> Ha dimostrato che la creatività d'avanguardia può essere applicata anche a formati più pop (come le tapas di Tickets) o esperienze totalizzanti (Enigma).</p>
+                    `
+                }
+            },
+            {
+                id: "albert-raurich",
+                name: "Albert Raurich",
+                restaurant: "Dos Palillos (Barcellona)",
+                role_bulli: "Chef de Cuisine (1997-2007)",
+                role_short: "Il Ponte Asiatico",
+                img_initials: "AR",
+                stats: {
+                    innovation: 8,
+                    tradition: 6, // Asian tradition deeply respected
+                    technique: 9,
+                    social: 5,
+                    informality: 8 // Tapas bar style
+                },
+                comparison: {
+                    tenure: 11,
+                    exclusivity: 6 // High quality but bar seating
+                },
+                content: {
+                    general: `
+                        <p class="mb-4"><strong>Albert Raurich</strong> è la mente dietro <em>Dos Palillos</em>, un ristorante stellato Michelin che fonde il concetto di tapas bar spagnolo con l'alta cucina asiatica. Il bancone circonda la cucina a vista, creando un teatro gastronomico.</p>
+                        <p>La sua cucina non è semplice "fusion" ma un dialogo profondo: tecniche asiatiche applicate a prodotti locali e viceversa, mantenendo il formato della condivisione (tapas).</p>
+                    `,
+                    formation: `
+                        <p class="mb-4"><strong>A El Bulli (1997-2007):</strong> Raurich è stato Chef de Cuisine (capocuoco) per un decennio, gestendo il servizio quotidiano durante gli anni d'oro della rivoluzione molecolare. Era il braccio operativo che garantiva la perfezione nell'esecuzione delle idee dei fratelli Adrià.</p>
+                        <p><strong>Formazione:</strong> La sua precisione maniacale deriva da questi anni. Dopo aver lasciato El Bulli, ha viaggiato estensivamente in Asia, studiando le radici della cucina giapponese, cinese e tailandese per integrarle nel suo stile.</p>
+                    `,
+                    impact: `
+                        <p class="mb-4"><strong>Filosofia:</strong> "Mangiare con le mani o con le bacchette". Raurich vuole abbattere le barriere formali dell'alta cucina senza sacrificarne la complessità.</p>
+                        <p><strong>Contributo:</strong> Ha sdoganato l'idea che un Asian-Bar potesse avere la dignità (e la stella) di un ristorante di lusso.</p>
+                    `
+                }
+            },
+            {
+                id: "paco-mendez",
+                name: "Paco Méndez",
+                restaurant: "COME (Barcellona)",
+                role_bulli: "Stagista & Collaboratore El Barri",
+                role_short: "L'Anima Messicana",
+                img_initials: "PM",
+                stats: {
+                    innovation: 7,
+                    tradition: 8, // Mexican heritage is core
+                    technique: 8,
+                    social: 5,
+                    informality: 6
+                },
+                comparison: {
+                    tenure: 2, // Internship + heavy collaboration later
+                    exclusivity: 7
+                },
+                content: {
+                    general: `
+                        <p class="mb-4"><strong>Paco Méndez</strong> guida <em>COME</em> (ex Hoja Santa), il punto di riferimento per l'alta cucina messicana in Europa. Il suo lavoro eleva i sapori tradizionali messicani (mole, mais, peperoncini) utilizzando la precisione tecnica appresa nella scuola Bulliniana.</p>
+                        <p>Il suo approccio è definito "Mex-Mediterraneo", utilizzando prodotti freschi locali per ricreare l'autenticità messicana.</p>
+                    `,
+                    formation: `
+                        <p class="mb-4"><strong>A El Bulli & El Barri:</strong> Méndez arrivò a El Bulli per uno stage, un'esperienza che descrive come "militare" per rigore e disciplina. Tuttavia, il suo vero legame si è consolidato lavorando a stretto contatto con Albert Adrià nel gruppo El Barri, dove gli è stata affidata la guida di Hoja Santa.</p>
+                        <p><strong>Evoluzione:</strong> Ha imparato non tanto a "cucinare sferificazioni", quanto a <em>pensare</em> al cibo: organizzazione, pulizia dei sapori e rispetto assoluto per la materia prima.</p>
+                    `,
+                    impact: `
+                        <p class="mb-4"><strong>Filosofia:</strong> Cultura e Tecnica. Il suo obiettivo è dare dignità gastronomica a una cucina spesso banalizzata come quella messicana.</p>
+                        <p><strong>Dettaglio:</strong> È famoso per il suo lavoro sul nixtamal (trattamento del mais) e per la complessità dei suoi mole, che possono contenere decine di ingredienti.</p>
+                    `
+                }
+            },
+            {
+                id: "jose-andres",
+                name: "José Andrés",
+                restaurant: "World Central Kitchen / Minibar",
+                role_bulli: "Cuoco (Fine anni '80)",
+                role_short: "L'Umanista",
+                img_initials: "JA",
+                stats: {
+                    innovation: 6, // Innovative logistics/humanitarian
+                    tradition: 5,
+                    technique: 7,
+                    social: 10, // Max impact
+                    informality: 7
+                },
+                comparison: {
+                    tenure: 3, // Short but intense
+                    exclusivity: 5 // Averaging high-end Minibar and massive NGO work
+                },
+                content: {
+                    general: `
+                        <p class="mb-4"><strong>José Andrés</strong> è forse il cuoco più famoso al mondo per il suo impatto sociale. Fondatore di <em>World Central Kitchen (WCK)</em>, un'organizzazione che fornisce pasti in zone di disastri naturali e guerre. Gastronomicamente, guida <em>Minibar</em> (2 stelle Michelin) e un impero di ristoranti negli USA.</p>
+                        <p>È colui che ha introdotto le tapas in America, rendendole popolari.</p>
+                    `,
+                    formation: `
+                        <p class="mb-4"><strong>A El Bulli:</strong> Lavorò lì alla fine degli anni '80. Un aneddoto famoso narra che fu licenziato da Ferran Adrià per un ritardo (o una discussione su un appuntamento), spingendolo a trasferirsi negli USA. Nonostante ciò, Adrià e Andrés sono rimasti grandi amici e collaboratori.</p>
+                        <p><strong>L'Impronta:</strong> Da El Bulli ha preso la curiosità insaziabile e la capacità di guardare i problemi da angolazioni diverse. Ha applicato l'efficienza di una brigata di cucina stellata alla logistica degli aiuti umanitari.</p>
+                    `,
+                    impact: `
+                        <p class="mb-4"><strong>Filosofia:</strong> "Il cibo come agente di cambiamento". Non vede distinzione tra nutrire un cliente pagante e un rifugiato: entrambi meritano dignità e cura.</p>
+                        <p><strong>Sintesi:</strong> È l'evoluzione etica del movimento gastronomico spagnolo.</p>
+                    `
+                }
+            },
+            {
+                id: "federico-zanasi",
+                name: "Federico Zanasi",
+                restaurant: "Condividere (Torino)",
+                role_bulli: "Cuoco (2000s)",
+                role_short: "La Connubio Italiano",
+                img_initials: "FZ",
+                stats: {
+                    innovation: 7,
+                    tradition: 7, // Italian tradition
+                    technique: 8,
+                    social: 6, // Conviviality focus
+                    informality: 9 // "Shared" casual dining luxury
+                },
+                comparison: {
+                    tenure: 2, // Worked with Adrià for Condividere project specifically too
+                    exclusivity: 6
+                },
+                content: {
+                    general: `
+                        <p class="mb-4"><strong>Federico Zanasi</strong> è lo chef di <em>Condividere</em>, situato nella Nuvola Lavazza a Torino. Il ristorante è nato con la consulenza diretta di Ferran Adrià, ma Zanasi ne è l'anima esecutiva e creativa.</p>
+                        <p>Il concetto è "Informal Luxury": alta cucina italiana servita in modalità condivisa, ispirata al tapeo spagnolo ma con radici profondamente emiliane e piemontesi.</p>
+                    `,
+                    formation: `
+                        <p class="mb-4"><strong>Formazione:</strong> Ha lavorato con Moreno Cedroni (uno dei padri dell'avanguardia italiana) e ha trascorso periodi a El Bulli. Quando Lavazza chiese ad Adrià chi dovesse guidare il nuovo progetto a Torino, il nome di Zanasi emerse per la sua capacità tecnica e apertura mentale.</p>
+                        <p><strong>Lo Stile:</strong> Unisce la tecnica molecolare (spume, gelificazioni) alla sostanza del gusto italiano. Un esempio è il suo "Tramezzino Mulassano" rivisitato.</p>
+                    `,
+                    impact: `
+                        <p class="mb-4"><strong>Filosofia:</strong> La condivisione. Il pasto non è un rituale rigido ma una festa collettiva. Zanasi dimostra come l'eredità di El Bulli possa rivitalizzare la classicità italiana senza stravolgerla.</p>
+                    `
+                }
+            }
+        ];
+
+        // --- STATE MANAGEMENT ---
+        let currentChefId = chefsData[0].id;
+        let activeTab = 'general';
+        let radarChart = null;
+        let comparisonChart = null;
+
+        // --- DOM ELEMENTS ---
+        const chefGrid = document.getElementById('chef-grid');
+        const detailName = document.getElementById('detail-name');
+        const detailRestaurant = document.getElementById('detail-restaurant');
+        const detailRole = document.getElementById('detail-role');
+        const tabContent = document.getElementById('tab-content');
+        const detailPanel = document.getElementById('chef-detail-panel');
+
+        // --- INITIALIZATION ---
+        function init() {
+            renderChefGrid();
+            renderComparisonChart();
+            loadChefDetails(chefsData[0].id); // Load first chef by default
+        }
+
+        // --- RENDER FUNCTIONS ---
+
+        function renderChefGrid() {
+            chefGrid.innerHTML = '';
+            chefsData.forEach(chef => {
+                const card = document.createElement('div');
+                card.className = `cursor-pointer bg-white p-4 rounded-lg shadow-sm border border-bulli-soft hover:shadow-md transition-all duration-300 transform hover:-translate-y-1 ${chef.id === currentChefId ? 'chef-card-selected' : ''}`;
+                card.onclick = () => loadChefDetails(chef.id);
+                
+                card.innerHTML = `
+                    <div class="flex items-center space-x-3 mb-2">
+                        <div class="h-10 w-10 rounded-full bg-bulli-text text-white flex items-center justify-center font-serif font-bold text-sm">
+                            ${chef.img_initials}
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-bulli-text leading-tight">${chef.name}</h4>
+                            <span class="text-xs text-bulli-accent font-semibold">Vedi Profilo</span>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-500 line-clamp-2">${chef.role_short}</p>
+                `;
+                chefGrid.appendChild(card);
+            });
+        }
+
+        function loadChefDetails(id) {
+            const chef = chefsData.find(c => c.id === id);
+            if (!chef) return;
+
+            currentChefId = id;
+
+            // Update UI Grid Selection
+            Array.from(chefGrid.children).forEach(child => {
+                child.classList.remove('chef-card-selected');
+                // Rudimentary check to re-highlight clicked card
+                if(child.innerHTML.includes(chef.name)) {
+                    child.classList.add('chef-card-selected');
+                }
+            });
+
+            // Update Text Content with Fade Effect
+            detailPanel.classList.add('opacity-50');
+            
+            setTimeout(() => {
+                detailName.innerText = chef.name;
+                detailRestaurant.innerText = chef.restaurant;
+                detailRole.innerText = chef.role_bulli;
+                
+                renderTabContent(chef);
+                updateRadarChart(chef);
+                
+                detailPanel.classList.remove('opacity-50');
+            }, 200);
+        }
+
+        function renderTabContent(chef) {
+            // Update Tab Styling
+            ['general', 'formation', 'impact'].forEach(tab => {
+                const btn = document.getElementById(`tab-btn-${tab}`);
+                if (tab === activeTab) {
+                    btn.className = 'active-tab pb-3 text-sm font-bold uppercase tracking-wide whitespace-nowrap';
+                } else {
+                    btn.className = 'inactive-tab pb-3 text-sm font-bold uppercase tracking-wide whitespace-nowrap';
+                }
+            });
+
+            // Inject HTML Content
+            tabContent.innerHTML = chef.content[activeTab];
+        }
+
+        function switchTab(tabName) {
+            activeTab = tabName;
+            const chef = chefsData.find(c => c.id === currentChefId);
+            renderTabContent(chef);
+        }
+
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // --- CHARTS LOGIC ---
+
+        function updateRadarChart(chef) {
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            const dataValues = [
+                chef.stats.innovation,
+                chef.stats.tradition,
+                chef.stats.technique,
+                chef.stats.social,
+                chef.stats.informality
+            ];
+
+            if (radarChart) {
+                radarChart.data.datasets[0].data = dataValues;
+                radarChart.data.datasets[0].label = `Profilo: ${chef.name}`;
+                radarChart.update();
+            } else {
+                radarChart = new Chart(ctx, {
+                    type: 'radar',
+                    data: {
+                        labels: ['Innovazione', 'Tradizione', 'Tecnica', 'Impatto Sociale', 'Informalità'],
+                        datasets: [{
+                            label: `Profilo: ${chef.name}`,
+                            data: dataValues,
+                            backgroundColor: 'rgba(180, 83, 9, 0.2)', // Bulli Accent transparent
+                            borderColor: '#B45309',
+                            pointBackgroundColor: '#1C1917',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            r: {
+                                angleLines: { color: '#E7E5E4' },
+                                grid: { color: '#E7E5E4' },
+                                pointLabels: {
+                                    font: { size: 10, family: "'Lato', sans-serif" },
+                                    color: '#78716C'
+                                },
+                                suggestedMin: 0,
+                                suggestedMax: 10,
+                                ticks: { display: false } // Hide numbers for cleaner look
+                            }
+                        },
+                        plugins: {
+                            legend: { display: false }
+                        }
+                    }
+                });
+            }
+        }
+
+        function renderComparisonChart() {
+            const ctx = document.getElementById('comparisonChart').getContext('2d');
+            
+            const names = chefsData.map(c => c.name);
+            const tenureData = chefsData.map(c => c.comparison.tenure);
+            const exclusivityData = chefsData.map(c => c.comparison.exclusivity);
+
+            comparisonChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: names,
+                    datasets: [
+                        {
+                            label: 'Anni di Influenza Diretta (El Bulli/El Barri)',
+                            data: tenureData,
+                            backgroundColor: '#78716C',
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'Livello Formalità/Esclusività Attuale (1-10)',
+                            data: exclusivityData,
+                            backgroundColor: '#B45309',
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top' },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                        }
+                    },
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: { display: true, text: 'Anni' }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            grid: { drawOnChartArea: false },
+                            title: { display: true, text: 'Indice Formalità' },
+                            max: 10
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Start
+        window.addEventListener('DOMContentLoaded', init);
+
+    </script>
+</body>
+</html>
